@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "experiment": "PIT-CRBL USD 100,000 paper portfolio",
+  "trade_date": "2026-07-14",
+  "execution_mode": "paper_trading_only",
+  "data_provider": "financial_datasets",
+  "account": {
+    "initial_capital": 100000.0,
+    "total_equity": 100389.55509000001,
+    "cash": 2891.675090000002,
+    "holdings_value": 97497.88,
+    "daily_return": 0.004383486474249354,
+    "total_return": 0.0038955509000000443,
+    "invested_weight": 0.971195458656953,
+    "target_invested_weight": null,
+    "daily_trades": 4
+  },
+  "model": {
+    "model_id": "v1_2026-07-15",
+    "model_status": "legacy_or_unverified_record",
+    "optimizer": "",
+    "portfolio_status": "legacy_or_unverified_record",
+    "validation_mean_rank_ic": null,
+    "estimated_annual_volatility": null,
+    "bl_tau": null,
+    "mean_view_confidence": null,
+    "qqq_annual_volatility": null,
+    "market_regime": ""
+  },
+  "holdings": [
+    {
+      "ticker": "GOOGL",
+      "quantity": 35,
+      "price": 353.65,
+      "market_value": 12377.75,
+      "weight": 0.12329718952238858,
+      "model_rank": 1.0,
+      "positive_factors": "成长、质量、低下行风险",
+      "risk_factors": "6个月动量、200日趋势"
+    },
+    {
+      "ticker": "ADI",
+      "quantity": 31,
+      "price": 398.25,
+      "market_value": 12345.75,
+      "weight": 0.12297843126141898,
+      "model_rank": 6.0,
+      "positive_factors": "成长、低最大回撤、9-1月动量",
+      "risk_factors": "质量、价值"
+    },
+    {
+      "ticker": "HON",
+      "quantity": 55,
+      "price": 224.19,
+      "market_value": 12330.45,
+      "weight": 0.1228260249678929,
+      "model_rank": 8.0,
+      "positive_factors": "成长、低波动、低最大回撤",
+      "risk_factors": "质量、9-1月动量"
+    },
+    {
+      "ticker": "NVDA",
+      "quantity": 60,
+      "price": 205.29,
+      "market_value": 12317.4,
+      "weight": 0.12269603136459123,
+      "model_rank": 2.0,
+      "positive_factors": "质量、成长、低下行风险",
+      "risk_factors": "价值、9-1月动量"
+    },
+    {
+      "ticker": "MSFT",
+      "quantity": 32,
+      "price": 383.26,
+      "market_value": 12264.32,
+      "weight": 0.1221672910992079,
+      "model_rank": 5.0,
+      "positive_factors": "质量、低波动、低下行风险",
+      "risk_factors": "9-1月动量、低最大回撤"
+    },
+    {
+      "ticker": "AAPL",
+      "quantity": 39,
+      "price": 314.17,
+      "market_value": 12252.630000000001,
+      "weight": 0.12205084472199747,
+      "model_rank": 3.0,
+      "positive_factors": "质量、低波动、低最大回撤",
+      "risk_factors": "短期反转、9-1月动量"
+    },
+    {
+      "ticker": "META",
+      "quantity": 18,
+      "price": 661.31,
+      "market_value": 11903.579999999998,
+      "weight": 0.118573889378515,
+      "model_rank": 7.0,
+      "positive_factors": "价值、质量、低最大回撤",
+      "risk_factors": "9-1月动量、短期反转"
+    },
+    {
+      "ticker": "MU",
+      "quantity": 12,
+      "price": 975.5,
+      "market_value": 11706.0,
+      "weight": 0.11660575634094085,
+      "model_rank": 4.0,
+      "positive_factors": "成长、质量、9-1月动量",
+      "risk_factors": "低波动、低下行风险"
+    }
+  ],
+  "selections": [
+    {
+      "rank": 1,
+      "ticker": "GOOGL",
+      "score": 0.9230595651512872,
+      "target_weight": null,
+      "view_confidence": null,
+      "flow_veto": "",
+      "reason": "进入稳健成长模型前8（排名1）；正向因子：成长、质量、低下行风险；目标权重约12.38%"
+    },
+    {
+      "rank": 2,
+      "ticker": "NVDA",
+      "score": 0.684632912744403,
+      "target_weight": null,
+      "view_confidence": null,
+      "flow_veto": "",
+      "reason": "进入稳健成长模型前8（排名2）；正向因子：质量、成长、低下行风险；目标权重约12.38%"
+    },
+    {
+      "rank": 3,
+      "ticker": "AAPL",
+      "score": 0.5968940568775358,
+      "target_weight": null,
+      "view_confidence": null,
+      "flow_veto": "",
+      "reason": "进入稳健成长模型前8（排名3）；正向因子：质量、低波动、低最大回撤；目标权重约12.38%"
+    },
+    {
+      "rank": 4,
+      "ticker": "MU",
+      "score": 0.5689785963213814,
+      "target_weight": null,
+      "view_confidence": null,
+      "flow_veto": "",
+      "reason": "进入稳健成长模型前8（排名4）；正向因子：成长、质量、9-1月动量；目标权重约12.38%"
+    },
+    {
+      "rank": 5,
+      "ticker": "MSFT",
+      "score": 0.2554711720187433,
+      "target_weight": null,
+      "view_confidence": null,
+      "flow_veto": "",
+      "reason": "进入稳健成长模型前8（排名5）；正向因子：质量、低波动、低下行风险；目标权重约12.38%"
+    },
+    {
+      "rank": 6,
+      "ticker": "ADI",
+      "score": 0.2132202234754999,
+      "target_weight": null,
+      "view_confidence": null,
+      "flow_veto": "",
+      "reason": "进入稳健成长模型前8（排名6）；正向因子：成长、低最大回撤、9-1月动量；目标权重约12.38%"
+    },
+    {
+      "rank": 7,
+      "ticker": "META",
+      "score": 0.1870904271818654,
+      "target_weight": null,
+      "view_confidence": null,
+      "flow_veto": "",
+      "reason": "进入稳健成长模型前8（排名7）；正向因子：价值、质量、低最大回撤；目标权重约12.38%"
+    },
+    {
+      "rank": 8,
+      "ticker": "HON",
+      "score": 0.1844624231907253,
+      "target_weight": null,
+      "view_confidence": null,
+      "flow_veto": "",
+      "reason": "进入稳健成长模型前8（排名8）；正向因子：成长、低波动、低最大回撤；目标权重约12.38%"
+    }
+  ],
+  "trades": [
+    {
+      "action": "SELL",
+      "ticker": "MU",
+      "quantity": 1,
+      "execution_price": 975.0122500000001,
+      "gross_value": 975.0122500000001,
+      "model_rank": 4.0,
+      "reason": "仍在模型前8（排名4），但持仓高于目标权重；风险因子：低波动、低下行风险"
+    },
+    {
+      "action": "BUY",
+      "ticker": "GOOGL",
+      "quantity": 1,
+      "execution_price": 353.826825,
+      "gross_value": 353.826825,
+      "model_rank": 1.0,
+      "reason": "进入稳健成长模型前8（排名1）；正向因子：成长、质量、低下行风险；目标权重约12.38%"
+    },
+    {
+      "action": "BUY",
+      "ticker": "NVDA",
+      "quantity": 1,
+      "execution_price": 205.392645,
+      "gross_value": 205.392645,
+      "model_rank": 2.0,
+      "reason": "进入稳健成长模型前8（排名2）；正向因子：质量、成长、低下行风险；目标权重约12.38%"
+    },
+    {
+      "action": "BUY",
+      "ticker": "AAPL",
+      "quantity": 1,
+      "execution_price": 314.327085,
+      "gross_value": 314.327085,
+      "model_rank": 3.0,
+      "reason": "进入稳健成长模型前8（排名3）；正向因子：质量、低波动、低最大回撤；目标权重约12.38%"
+    }
+  ],
+  "disclaimer": "Research-only simulated execution; not investment advice or brokerage activity."
+}

@@ -1,0 +1,9 @@
+{
+  "cash": 100000.0,
+  "holdings": {},
+  "last_trade_date": null,
+  "created_at": "YYYY-MM-DDTHH:MM:SSZ",
+  "last_equity": 100000.0,
+  "last_rebalance_date": null,
+  "last_model_version": null
+}

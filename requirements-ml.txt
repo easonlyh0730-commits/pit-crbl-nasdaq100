@@ -1,0 +1,3 @@
+# Machine-learning ranking and numerical optimization dependencies.
+lightgbm>=4.5,<5
+scipy>=1.12,<2

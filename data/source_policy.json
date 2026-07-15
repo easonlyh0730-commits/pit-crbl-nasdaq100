@@ -1,0 +1,11 @@
+{
+  "primary_provider": "financial_datasets",
+  "allowed_providers": [
+    "financial_datasets"
+  ],
+  "disabled_providers": [
+    "factset"
+  ],
+  "policy": "Fundamentals, holdings, recent prices and live paper-trading prices must come from Financial Datasets. Do not call or silently fall back to FactSet.",
+  "effective_date": "2026-07-15"
+}

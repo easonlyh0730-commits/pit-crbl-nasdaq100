@@ -1,0 +1,43 @@
+# Credentials and local environment
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Licensed or locally fetched market data
+data/connectors/financial_datasets/*.csv
+data/connectors/financial_datasets/prices/
+data/raw/
+data/processed/
+
+# Paper-trading account state and logs
+data/paper_trading/*.json
+data/paper_trading/*.csv
+!data/paper_trading/*.example.json
+
+# Trained artifacts and generated research output
+models/
+reports/
+
+# Public, allowlisted paper results under results/ are intentionally tracked.
+
+# Local automation and editor metadata
+.codex/
+.agents/
+.vscode/
+.idea/
+automation.toml
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
