@@ -12,3 +12,5 @@ complete price histories, trained artifacts, local account state, and brokerage 
 
 The initial one-month publication window runs from July 15 through August 14, 2026,
 covering US trading sessions for which the data and model promotion gates pass.
+The July 14 snapshot is retained only as the pre-window account baseline and is
+explicitly labeled as a legacy or unverified model record in its JSON metadata.
