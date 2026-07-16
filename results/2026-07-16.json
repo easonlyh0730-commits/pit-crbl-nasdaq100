@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "experiment": "PIT-CRBL USD 100,000 paper portfolio",
+  "trade_date": "2026-07-16",
+  "execution_mode": "paper_trading_only",
+  "data_provider": "financial_datasets",
+  "account": {
+    "initial_capital": 100000.0,
+    "total_equity": 99161.17811500002,
+    "cash": 38359.57811500002,
+    "holdings_value": 60801.6,
+    "daily_return": -0.019237881300744664,
+    "total_return": -0.008388218849999851,
+    "invested_weight": 0.6131593145201105,
+    "target_invested_weight": null,
+    "daily_trades": 0
+  },
+  "model": {
+    "model_id": "v2_lightgbm_daily",
+    "model_status": "blocked",
+    "optimizer": "confidence_calibrated_relative_black_litterman",
+    "portfolio_status": "eligible",
+    "validation_mean_rank_ic": 0.050369565029753524,
+    "estimated_annual_volatility": null,
+    "bl_tau": null,
+    "mean_view_confidence": null,
+    "qqq_annual_volatility": null,
+    "market_regime": "gate_blocked",
+    "daily_gate_status": "blocked",
+    "daily_gate_reason": "model_gate_blocked"
+  },
+  "holdings": [
+    {
+      "ticker": "META",
+      "quantity": 12,
+      "price": 668.46,
+      "market_value": 8021.52,
+      "weight": 0.08089375451648242,
+      "model_rank": 10.0,
+      "positive_factors": "20日波动率(+0.032)；价值(+0.015)；资金流:CMF(+0.004)；资金流观察:偏强(+1.29)",
+      "risk_factors": "QQQ Beta(-0.015)；QQQ成分权重(-0.002)；资金流:MFI(-0.002)"
+    },
+    {
+      "ticker": "ADI",
+      "quantity": 21,
+      "price": 378.85,
+      "market_value": 7955.85,
+      "weight": 0.08023149937542469,
+      "model_rank": 7.0,
+      "positive_factors": "20日波动率(+0.031)；QQQ成分权重(+0.012)；成长(+0.004)",
+      "risk_factors": "QQQ Beta(-0.007)；60日波动率(-0.006)；价值(-0.005)；资金流观察:偏弱(-0.68)"
+    },
+    {
+      "ticker": "TSLA",
+      "quantity": 20,
+      "price": 389.07,
+      "market_value": 7781.4,
+      "weight": 0.07847224234241842,
+      "model_rank": 13.0,
+      "positive_factors": "20日波动率(+0.040)；资金流:CMF(+0.005)；资金流:20日方向性成交额(+0.003)",
+      "risk_factors": "价值(-0.012)；QQQ Beta(-0.006)；60日波动率(-0.005)"
+    },
+    {
+      "ticker": "COST",
+      "quantity": 8,
+      "price": 940.43,
+      "market_value": 7523.44,
+      "weight": 0.07587082105130753,
+      "model_rank": 6.0,
+      "positive_factors": "60日波动率(+0.058)；相对QQQ强弱(+0.016)；资金流:CMF(+0.009)",
+      "risk_factors": "63日回撤(-0.005)；下行波动率(-0.003)；20日波动率(-0.003)；资金流观察:偏弱(-0.89)"
+    },
+    {
+      "ticker": "AMAT",
+      "quantity": 13,
+      "price": 561.65,
+      "market_value": 7301.45,
+      "weight": 0.07363214252590164,
+      "model_rank": 3.0,
+      "positive_factors": "20日波动率(+0.044)；QQQ Beta(+0.039)；资金流:CMF(+0.006)",
+      "risk_factors": "价值(-0.002)；60日波动率(-0.002)；QQQ成分权重(-0.001)"
+    },
+    {
+      "ticker": "LRCX",
+      "quantity": 20,
+      "price": 317.22,
+      "market_value": 6344.400000000001,
+      "weight": 0.06398068397939183,
+      "model_rank": 1.0,
+      "positive_factors": "20日波动率(+0.051)；QQQ Beta(+0.048)；成长(+0.007)",
+      "risk_factors": "60日波动率(-0.003)；价值(-0.002)；QQQ成分权重(-0.002)"
+    },
+    {
+      "ticker": "AMD",
+      "quantity": 11,
+      "price": 493.29,
+      "market_value": 5426.1900000000005,
+      "weight": 0.05472091097694599,
+      "model_rank": 8.0,
+      "positive_factors": "QQQ Beta(+0.039)；20日波动率(+0.028)；成长(+0.007)",
+      "risk_factors": "资金流:CMF(-0.010)；价值(-0.010)；126日动量(-0.004)"
+    },
+    {
+      "ticker": "INTC",
+      "quantity": 44,
+      "price": 95.97,
+      "market_value": 4222.68,
+      "weight": 0.042584003944596535,
+      "model_rank": 4.0,
+      "positive_factors": "QQQ Beta(+0.045)；20日波动率(+0.041)；资金流:CMF(+0.004)",
+      "risk_factors": "126日动量(-0.007)；60日波动率(-0.003)；价值(-0.002)"
+    },
+    {
+      "ticker": "MU",
+      "quantity": 4,
+      "price": 843.93,
+      "market_value": 3375.72,
+      "weight": 0.034042758105244396,
+      "model_rank": 5.0,
+      "positive_factors": "QQQ Beta(+0.038)；20日波动率(+0.031)；成长(+0.007)",
+      "risk_factors": "126日动量(-0.007)；60日波动率(-0.002)；QQQ成分权重(-0.001)；资金流观察:偏弱(-0.59)"
+    },
+    {
+      "ticker": "KLAC",
+      "quantity": 13,
+      "price": 219.15,
+      "market_value": 2848.9500000000003,
+      "weight": 0.028730497702397127,
+      "model_rank": 2.0,
+      "positive_factors": "20日波动率(+0.050)；QQQ Beta(+0.035)；下行波动率(+0.008)",
+      "risk_factors": "60日波动率(-0.004)；126日动量(-0.002)；63日动量(-0.002)"
+    }
+  ],
+  "selections": [],
+  "trades": [],
+  "disclaimer": "Research-only simulated execution; not investment advice or brokerage activity."
+}
