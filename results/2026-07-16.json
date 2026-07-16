@@ -12,7 +12,7 @@
     "daily_return": -0.019237881300744664,
     "total_return": -0.008388218849999851,
     "invested_weight": 0.6131593145201105,
-    "target_invested_weight": null,
+    "target_invested_weight": 0.6499999999999999,
     "daily_trades": 0
   },
   "model": {
@@ -21,11 +21,11 @@
     "optimizer": "confidence_calibrated_relative_black_litterman",
     "portfolio_status": "eligible",
     "validation_mean_rank_ic": 0.050369565029753524,
-    "estimated_annual_volatility": null,
-    "bl_tau": null,
-    "mean_view_confidence": null,
-    "qqq_annual_volatility": null,
-    "market_regime": "gate_blocked",
+    "estimated_annual_volatility": 0.17217571970246492,
+    "bl_tau": 0.03125,
+    "mean_view_confidence": 0.7827517233697602,
+    "qqq_annual_volatility": 0.2621597136074395,
+    "market_regime": "high_risk",
     "daily_gate_status": "blocked",
     "daily_gate_reason": "model_gate_blocked"
   },
@@ -131,7 +131,98 @@
       "risk_factors": "60日波动率(-0.004)；126日动量(-0.002)；63日动量(-0.002)"
     }
   ],
-  "selections": [],
+  "selections": [
+    {
+      "rank": 1,
+      "ticker": "LRCX",
+      "score": 0.9883928571428572,
+      "target_weight": 0.06880844142306951,
+      "view_confidence": 0.85,
+      "flow_veto": "none",
+      "reason": "进入稳健成长模型前10（排名1）；正向因子：20日波动率(+0.051)；QQQ Beta(+0.048)；成长(+0.007)；Black-Litterman后验目标权重约6.88%；校准观点置信度85.0%；资金流否决=none"
+    },
+    {
+      "rank": 2,
+      "ticker": "KLAC",
+      "score": 0.9508928571428572,
+      "target_weight": 0.031114580122699863,
+      "view_confidence": 0.85,
+      "flow_veto": "none",
+      "reason": "进入稳健成长模型前10（排名2）；正向因子：20日波动率(+0.050)；QQQ Beta(+0.035)；下行波动率(+0.008)；Black-Litterman后验目标权重约3.11%；校准观点置信度85.0%；资金流否决=none"
+    },
+    {
+      "rank": 3,
+      "ticker": "AMAT",
+      "score": 0.8946428571428571,
+      "target_weight": 0.07770890233688892,
+      "view_confidence": 0.85,
+      "flow_veto": "none",
+      "reason": "进入稳健成长模型前10（排名3）；正向因子：20日波动率(+0.044)；QQQ Beta(+0.039)；资金流:CMF(+0.006)；Black-Litterman后验目标权重约7.77%；校准观点置信度85.0%；资金流否决=none"
+    },
+    {
+      "rank": 4,
+      "ticker": "INTC",
+      "score": 0.8508928571428571,
+      "target_weight": 0.04658284902988088,
+      "view_confidence": 0.85,
+      "flow_veto": "none",
+      "reason": "进入稳健成长模型前10（排名4）；正向因子：QQQ Beta(+0.045)；20日波动率(+0.041)；资金流:CMF(+0.004)；Black-Litterman后验目标权重约4.66%；校准观点置信度85.0%；资金流否决=none"
+    },
+    {
+      "rank": 5,
+      "ticker": "MU",
+      "score": 0.8508928571428571,
+      "target_weight": 0.04525411035442339,
+      "view_confidence": 0.6375,
+      "flow_veto": "soft",
+      "reason": "进入稳健成长模型前10（排名5）；正向因子：QQQ Beta(+0.038)；20日波动率(+0.031)；成长(+0.007)；Black-Litterman后验目标权重约4.53%；校准观点置信度63.7%；资金流否决=soft"
+    },
+    {
+      "rank": 6,
+      "ticker": "COST",
+      "score": 0.8125,
+      "target_weight": 0.08124999999999999,
+      "view_confidence": 0.6375,
+      "flow_veto": "soft",
+      "reason": "进入稳健成长模型前10（排名6）；正向因子：60日波动率(+0.058)；相对QQQ强弱(+0.016)；资金流:CMF(+0.009)；Black-Litterman后验目标权重约8.12%；校准观点置信度63.7%；资金流否决=soft"
+    },
+    {
+      "rank": 7,
+      "ticker": "ADI",
+      "score": 0.8071428571428572,
+      "target_weight": 0.08124999999999999,
+      "view_confidence": 0.6184808810163499,
+      "flow_veto": "soft",
+      "reason": "进入稳健成长模型前10（排名7）；正向因子：20日波动率(+0.031)；QQQ成分权重(+0.012)；成长(+0.004)；Black-Litterman后验目标权重约8.12%；校准观点置信度61.8%；资金流否决=soft"
+    },
+    {
+      "rank": 8,
+      "ticker": "AMD",
+      "score": 0.7160714285714286,
+      "target_weight": 0.05553111673303746,
+      "view_confidence": 0.85,
+      "flow_veto": "none",
+      "reason": "进入稳健成长模型前10（排名8）；正向因子：QQQ Beta(+0.039)；20日波动率(+0.028)；成长(+0.007)；Black-Litterman后验目标权重约5.55%；校准观点置信度85.0%；资金流否决=none"
+    },
+    {
+      "rank": 9,
+      "ticker": "PLTR",
+      "score": 0.6767857142857143,
+      "target_weight": 0.08124999999999999,
+      "view_confidence": 0.85,
+      "flow_veto": "none",
+      "reason": "进入稳健成长模型前10（排名9）；正向因子：20日波动率(+0.037)；成长(+0.004)；资金流:CMF(+0.004)；资金流观察:偏强(+0.67)；Black-Litterman后验目标权重约8.12%；校准观点置信度85.0%；资金流否决=none"
+    },
+    {
+      "rank": 10,
+      "ticker": "META",
+      "score": 0.657142857142857,
+      "target_weight": 0.08124999999999999,
+      "view_confidence": 0.8340363526812523,
+      "flow_veto": "none",
+      "reason": "进入稳健成长模型前10（排名10）；正向因子：20日波动率(+0.032)；价值(+0.015)；资金流:CMF(+0.004)；资金流观察:偏强(+1.29)；Black-Litterman后验目标权重约8.12%；校准观点置信度83.4%；资金流否决=none"
+    }
+  ],
   "trades": [],
   "disclaimer": "Research-only simulated execution; not investment advice or brokerage activity."
 }
