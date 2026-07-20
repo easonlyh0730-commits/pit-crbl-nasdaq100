@@ -21,6 +21,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--trade-date", required=True, help="US trade date, YYYY-MM-DD.")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--refresh-existing-hold",
+        action="store_true",
+        help="Recompute diagnostics for an existing zero-trade HOLD date without rebalancing.",
+    )
     return parser.parse_args()
 
 
@@ -33,14 +38,21 @@ def configured_path(config: dict, key: str) -> Path:
     return path if path.is_absolute() else ROOT / path
 
 
-def validate_promoted_model(config: dict, trade_date) -> Path:
+def validate_promoted_model(config: dict, trade_date) -> tuple[Path, bool, str]:
     audit = load_json(configured_path(config, "model_audit_path"))
-    if audit.get("status") != "eligible":
-        raise RuntimeError("The configured model has not passed its promotion gate.")
     if audit.get("model_id") != config.get("model_version"):
         raise RuntimeError("The configured model version does not match its audit record.")
     if audit.get("data_provider") != "financial_datasets":
         raise RuntimeError("The promoted model must use Financial Datasets exclusively.")
+    if audit.get("macro_data_provider") != "financial_datasets_etf_proxies":
+        raise RuntimeError("Macro-policy features must use Financial Datasets ETF proxies.")
+    required_macro = {"macro_policy_stress_level", "macro_policy_resilience"}
+    if not required_macro.issubset(set(audit.get("macro_features", []))):
+        raise RuntimeError("The promoted model is missing required macro-policy features.")
+    if audit.get("training_scheme") != (
+        "expanding_train_latest_holdout_then_full_matured_refit"
+    ):
+        raise RuntimeError("The promoted model is not using the expanding PIT refit scheme.")
     if int(audit.get("train_dates", 0)) < 60 or int(audit.get("pit_violations", 1)) != 0:
         raise RuntimeError("The promoted model does not satisfy the 60-date PIT gate.")
     signal_date = pd.Timestamp(audit["latest_signal_date"]).date()
@@ -49,20 +61,36 @@ def validate_promoted_model(config: dict, trade_date) -> Path:
         raise RuntimeError(
             f"Model signal is not a recent completed session: {signal_date}."
         )
+    ranking_path = configured_path(config, "ranking_path")
+    model_gate_eligible = audit.get("status") == "eligible"
+    model_gate_reason = f"model_gate_{audit.get('status', 'unknown')}"
     portfolio_audit = load_json(configured_path(config, "portfolio_audit_path"))
-    if portfolio_audit.get("status") != "eligible":
-        raise RuntimeError("The stable portfolio optimizer has not passed its risk gate.")
     if portfolio_audit.get("data_provider") != "financial_datasets":
         raise RuntimeError("Portfolio validation must use Financial Datasets exclusively.")
+    if portfolio_audit.get("status") != "eligible":
+        return ranking_path, False, f"portfolio_gate_{portfolio_audit.get('status', 'unknown')}"
+    if not portfolio_audit.get("benchmark_aware_gate", False):
+        return ranking_path, False, "portfolio_benchmark_gate_blocked"
     if (
         portfolio_audit.get("deployed_optimizer")
         != "confidence_calibrated_relative_black_litterman"
     ):
-        raise RuntimeError(
-            "The confidence-calibrated relative Black-Litterman model has not passed "
-            "the portfolio promotion gate."
+        return (
+            ranking_path,
+            False,
+            "portfolio_optimizer_not_confidence_calibrated_relative_black_litterman",
         )
-    return configured_path(config, "ranking_path")
+    required_layers = {
+        "out_of_sample_confidence_calibration",
+        "relative_market_views",
+        "flow_risk_veto",
+        "regime_adaptive_tau",
+    }
+    if not required_layers.issubset(set(portfolio_audit.get("innovation_layers", []))):
+        return ranking_path, False, "portfolio_innovation_layers_missing"
+    if not model_gate_eligible:
+        return ranking_path, False, model_gate_reason
+    return ranking_path, True, "eligible"
 
 
 def append_csv(path: Path, rows: pd.DataFrame, dedupe: list[str] | None = None) -> None:
@@ -122,11 +150,14 @@ def main() -> None:
     trade_date = pd.Timestamp(args.trade_date).date()
     config = load_json(PAPER_DIR / "config.json")
     state = load_json(PAPER_DIR / "state.json")
-    if state.get("last_trade_date") == str(trade_date):
+    refresh_existing_hold = (
+        state.get("last_trade_date") == str(trade_date) and args.refresh_existing_hold
+    )
+    if state.get("last_trade_date") == str(trade_date) and not refresh_existing_hold:
         print(f"No action: {trade_date} has already been traded.")
         return
 
-    ranking_path = validate_promoted_model(config, trade_date)
+    ranking_path, gate_eligible, gate_reason = validate_promoted_model(config, trade_date)
     ranking = pd.read_csv(ranking_path).sort_values("rank")
     required_ranking = {
         "rank",
@@ -191,7 +222,8 @@ def main() -> None:
         ] != pd.Timestamp(trade_date).isocalendar()[:2]
     else:
         should_rebalance = True
-    required_tickers = (set(target["Ticker"]) if should_rebalance else set()) | set(holdings)
+    should_rebalance = should_rebalance and gate_eligible and not refresh_existing_hold
+    required_tickers = set(target["Ticker"]) | set(holdings)
     missing = sorted(required_tickers - set(prices))
     if missing:
         raise RuntimeError(f"Missing executable prices for: {', '.join(missing)}")
@@ -459,6 +491,8 @@ def main() -> None:
                 "MarketRegime": market_regime,
                 "IsRebalanceDay": should_rebalance,
                 "ModelVersion": config.get("model_version", "unversioned"),
+                "GateStatus": "eligible" if gate_eligible else "blocked",
+                "GateReason": "" if gate_eligible else gate_reason,
             }
         ]
     )
@@ -466,7 +500,7 @@ def main() -> None:
     print(f"Trade date: {trade_date}; equity=USD {equity_after:,.2f}; cash=USD {cash:,.2f}")
     print(
         f"Trades: {len(trades)}/{max_trades}; holdings={len(holdings)}; "
-        f"rebalance={'yes' if should_rebalance else 'no'}"
+        f"rebalance={'yes' if should_rebalance else 'no'}; gate={gate_reason}"
     )
     for trade in trades:
         print(

@@ -20,7 +20,7 @@
   "slippage_bps": 5.0,
   "long_only": true,
   "whole_shares": true,
-  "rebalance_frequency": "daily",
+  "rebalance_frequency": "weekly",
   "min_trade_weight": 0.015,
   "mark_to_market_daily": true,
   "model_version": "v2_lightgbm_daily",

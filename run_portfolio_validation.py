@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 PRICE_DIR = ROOT / "data" / "connectors" / "financial_datasets" / "prices"
 REPORT_DIR = ROOT / "reports" / "portfolio_validation"
 COST_BPS = 10.0
+REBALANCE_INTERVAL = 5
 
 
 def load_returns(tickers: list[str]) -> pd.DataFrame:
@@ -50,8 +51,11 @@ def backtest(
 ) -> tuple[pd.DataFrame, dict[str, float]]:
     previous = pd.Series(dtype=float)
     rows = []
-    for date, cross_section in predictions.groupby("Date", sort=True):
-        if strategy in {
+    for day_index, (date, cross_section) in enumerate(
+        predictions.groupby("Date", sort=True)
+    ):
+        should_rebalance = previous.empty or day_index % REBALANCE_INTERVAL == 0
+        if should_rebalance and strategy in {
             "stable",
             "black_litterman_innovative",
             "black_litterman_fixed",
@@ -102,23 +106,30 @@ def backtest(
                     index=selected["Ticker"],
                 )
                 weights = optimize_stable_long_only(alpha, history, previous)
-        else:
+        elif should_rebalance:
             selected = cross_section.sort_values(
                 ["lightgbm_score", "Ticker"], ascending=[False, True]
             ).head(8).copy()
             weights = pd.Series(0.99 / len(selected), index=selected["Ticker"])
+        else:
+            weights = previous.copy()
         union = weights.index.union(previous.index)
         turnover = float(
             weights.reindex(union, fill_value=0).sub(
                 previous.reindex(union, fill_value=0)
             ).abs().sum()
         )
-        realized = selected.set_index("Ticker")["next_day_return"].fillna(0.0)
-        portfolio_return = float(weights.mul(realized.reindex(weights.index)).sum())
+        realized = cross_section.set_index("Ticker")["next_day_return"].fillna(0.0)
+        portfolio_return = float(
+            weights.mul(realized.reindex(weights.index).fillna(0.0)).sum()
+        )
         rows.append(
             {
                 "Date": date,
                 "return": portfolio_return - turnover * COST_BPS / 10000,
+                "benchmark_return": float(
+                    cross_section["next_day_qqq_return"].iloc[0] * weights.sum()
+                ),
                 "turnover": turnover,
                 "invested_fraction": float(weights.sum()),
             }
@@ -143,12 +154,28 @@ def main() -> None:
     )
     stable_daily, stable_stats = backtest(predictions, returns, strategy="stable")
     equal_daily, equal_stats = backtest(predictions, returns, strategy="equal")
+    benchmark_daily = bl_daily.copy()
+    benchmark_daily["return"] = benchmark_daily["benchmark_return"]
+    benchmark_daily["turnover"] = 0.0
+    benchmark_stats = metrics(benchmark_daily)
+    model_audit = json.loads(
+        (ROOT / "reports" / "lightgbm_daily" / "audit.json").read_text(
+            encoding="utf-8"
+        )
+    )
     stable_lower_risk = (
         stable_stats["annualized_volatility"] < equal_stats["annualized_volatility"]
         and stable_stats["max_drawdown"] >= equal_stats["max_drawdown"]
     )
+    benchmark_aware = (
+        bl_stats["total_return"] >= benchmark_stats["total_return"]
+        and bl_stats["sharpe"] >= benchmark_stats["sharpe"] - 0.05
+        and bl_stats["max_drawdown"] >= benchmark_stats["max_drawdown"] - 0.01
+    )
     bl_eligible = (
-        stable_lower_risk
+        model_audit.get("status") == "eligible"
+        and stable_lower_risk
+        and benchmark_aware
         and bl_stats["annualized_volatility"] <= stable_stats["annualized_volatility"] * 1.05
         and bl_stats["max_drawdown"] >= stable_stats["max_drawdown"] - 0.005
         and bl_stats["sharpe"] >= stable_stats["sharpe"] - 0.15
@@ -160,13 +187,16 @@ def main() -> None:
         else "stable_shrinkage"
     )
     audit = {
-        "status": "eligible" if stable_lower_risk else "blocked",
+        "status": "eligible" if bl_eligible else "blocked",
         "objective": "lower_volatility_and_drawdown",
         "data_provider": "financial_datasets",
         "test_dates": int(predictions["Date"].nunique()),
         "deployed_optimizer": deployed_optimizer,
         "black_litterman_status": "eligible" if bl_eligible else "blocked",
         "black_litterman": bl_stats,
+        "cash_scaled_qqq_benchmark": benchmark_stats,
+        "benchmark_aware_gate": benchmark_aware,
+        "model_gate_status": model_audit.get("status", "unknown"),
         "fixed_absolute_black_litterman": fixed_bl_stats,
         "innovation_layers": [
             "out_of_sample_confidence_calibration",

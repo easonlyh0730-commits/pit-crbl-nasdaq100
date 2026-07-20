@@ -19,6 +19,12 @@ class PaperModelGateTest(unittest.TestCase):
                     "model_id": "v2_lightgbm_daily",
                     "status": "eligible",
                     "data_provider": "financial_datasets",
+                    "macro_data_provider": "financial_datasets_etf_proxies",
+                    "macro_features": [
+                        "macro_policy_stress_level",
+                        "macro_policy_resilience",
+                    ],
+                    "training_scheme": "expanding_train_latest_holdout_then_full_matured_refit",
                     "train_dates": train_dates,
                     "pit_violations": 0,
                     "latest_signal_date": signal_date,
@@ -32,6 +38,13 @@ class PaperModelGateTest(unittest.TestCase):
                     "status": "eligible",
                     "data_provider": "financial_datasets",
                     "deployed_optimizer": "confidence_calibrated_relative_black_litterman",
+                    "benchmark_aware_gate": True,
+                    "innovation_layers": [
+                        "out_of_sample_confidence_calibration",
+                        "relative_market_views",
+                        "flow_risk_veto",
+                        "regime_adaptive_tau",
+                    ],
                 }
             ),
             encoding="utf-8",
@@ -51,10 +64,23 @@ class PaperModelGateTest(unittest.TestCase):
 
     def test_eligible_recent_model_passes(self) -> None:
         config = self.make_config()
-        self.assertEqual(
-            validate_promoted_model(config, date(2026, 7, 15)),
-            Path(config["ranking_path"]),
+        path, eligible, reason = validate_promoted_model(config, date(2026, 7, 15))
+        self.assertEqual(path, Path(config["ranking_path"]))
+        self.assertTrue(eligible)
+        self.assertEqual(reason, "eligible")
+
+    def test_blocked_model_returns_hold_only_gate(self) -> None:
+        config = self.make_config()
+        path = Path(config["model_audit_path"])
+        audit = json.loads(path.read_text(encoding="utf-8"))
+        audit["status"] = "blocked"
+        path.write_text(json.dumps(audit), encoding="utf-8")
+        ranking_path, eligible, reason = validate_promoted_model(
+            config, date(2026, 7, 15)
         )
+        self.assertEqual(ranking_path, Path(config["ranking_path"]))
+        self.assertFalse(eligible)
+        self.assertEqual(reason, "model_gate_blocked")
 
     def test_fewer_than_60_train_dates_is_blocked(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "60-date PIT gate"):
@@ -74,8 +100,12 @@ class PaperModelGateTest(unittest.TestCase):
         audit = json.loads(path.read_text(encoding="utf-8"))
         audit["deployed_optimizer"] = "stable_shrinkage"
         path.write_text(json.dumps(audit), encoding="utf-8")
-        with self.assertRaisesRegex(RuntimeError, "Black-Litterman"):
-            validate_promoted_model(config, date(2026, 7, 15))
+        _, eligible, reason = validate_promoted_model(config, date(2026, 7, 15))
+        self.assertFalse(eligible)
+        self.assertEqual(
+            reason,
+            "portfolio_optimizer_not_confidence_calibrated_relative_black_litterman",
+        )
 
 
 if __name__ == "__main__":

@@ -3,11 +3,22 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import lightgbm as lgb
+try:
+    import lightgbm as lgb
+except ModuleNotFoundError as exc:
+    lgb = None
+    LIGHTGBM_IMPORT_ERROR = str(exc)
+else:
+    LIGHTGBM_IMPORT_ERROR = None
 import numpy as np
 import pandas as pd
 
 from run_financial_datasets_multifactor import build_fundamental_scores, zscore
+from src.macro_policy_stress import (
+    build_macro_resilience,
+    build_stress_index,
+    load_macro_histories,
+)
 
 
 ROOT = Path(__file__).resolve().parent
@@ -20,8 +31,10 @@ MIN_TRAIN_DATES = 60
 VALIDATION_DATES = 20
 EMBARGO_DATES = HORIZON
 MIN_TEST_DATES = 12
+MAX_TEST_DATES = 30
 TOP_N = 8
 COST_BPS = 10.0
+STABILITY_ANCHOR_WEIGHT = 0.30
 
 FLOW_FEATURES = [
     "signed_dollar_flow_20d",
@@ -49,7 +62,11 @@ PRICE_FEATURES = [
     "qqq_return_21d",
     "qqq_volatility_20d",
 ]
-FEATURES = PRICE_FEATURES + [
+MACRO_FEATURES = [
+    "macro_policy_stress_level",
+    "macro_policy_resilience",
+]
+FEATURES = PRICE_FEATURES + MACRO_FEATURES + [
     "qqq_weight",
     "value",
     "quality",
@@ -83,6 +100,14 @@ FACTOR_LABELS = {
     "quality": "质量",
     "growth": "成长",
 }
+
+
+FACTOR_LABELS.update(
+    {
+        "macro_policy_stress_level": "macro policy stress",
+        "macro_policy_resilience": "macro stress resilience",
+    }
+)
 
 
 def load_prices(tickers: list[str]) -> dict[str, pd.DataFrame]:
@@ -295,12 +320,39 @@ def split_dates(panel: pd.DataFrame) -> tuple[pd.DatetimeIndex, pd.DatetimeIndex
     minimum = MIN_TRAIN_DATES + EMBARGO_DATES + VALIDATION_DATES + EMBARGO_DATES + MIN_TEST_DATES
     if len(dates) < minimum:
         raise RuntimeError(f"Need at least {minimum} eligible daily PIT dates; found {len(dates)}.")
-    train = dates[:MIN_TRAIN_DATES]
-    validation_start = MIN_TRAIN_DATES + EMBARGO_DATES
-    validation = dates[validation_start : validation_start + VALIDATION_DATES]
-    test_start = validation_start + VALIDATION_DATES + EMBARGO_DATES
+    test_count = min(
+        MAX_TEST_DATES,
+        len(dates) - MIN_TRAIN_DATES - VALIDATION_DATES - 2 * EMBARGO_DATES,
+    )
+    test_start = len(dates) - test_count
+    validation_end = test_start - EMBARGO_DATES
+    validation_start = validation_end - VALIDATION_DATES
+    train_end = validation_start - EMBARGO_DATES
+    train = dates[:train_end]
+    validation = dates[validation_start:validation_end]
     test = dates[test_start:]
     return train, validation, test
+
+
+def ranker_params() -> dict:
+    return {
+        "objective": "lambdarank",
+        "metric": "ndcg",
+        "ndcg_eval_at": [TOP_N],
+        "learning_rate": 0.03,
+        "num_leaves": 15,
+        "max_depth": 4,
+        "min_data_in_leaf": 20,
+        "feature_fraction": 0.85,
+        "bagging_fraction": 0.85,
+        "bagging_freq": 1,
+        "lambda_l1": 0.5,
+        "lambda_l2": 2.0,
+        "verbosity": -1,
+        "seed": 42,
+        "deterministic": True,
+        "force_col_wise": True,
+    }
 
 
 def fit_ranker(
@@ -317,30 +369,28 @@ def fit_ranker(
         x_valid, label=y_valid, group=valid_groups, feature_name=features, reference=train_data
     )
     model = lgb.train(
-        {
-            "objective": "lambdarank",
-            "metric": "ndcg",
-            "ndcg_eval_at": [TOP_N],
-            "learning_rate": 0.03,
-            "num_leaves": 15,
-            "max_depth": 4,
-            "min_data_in_leaf": 20,
-            "feature_fraction": 0.85,
-            "bagging_fraction": 0.85,
-            "bagging_freq": 1,
-            "lambda_l1": 0.5,
-            "lambda_l2": 2.0,
-            "verbosity": -1,
-            "seed": 42,
-            "deterministic": True,
-            "force_col_wise": True,
-        },
+        ranker_params(),
         train_data,
         num_boost_round=500,
         valid_sets=[valid_data],
         callbacks=[lgb.early_stopping(40, verbose=False)],
     )
     return model, medians, train_ordered, valid_ordered
+
+
+def fit_ranker_full(
+    frame: pd.DataFrame,
+    features: list[str],
+    num_boost_round: int,
+):
+    ordered, x, y, groups, medians = ordered_dataset(frame, features)
+    data = lgb.Dataset(x, label=y, group=groups, feature_name=features)
+    model = lgb.train(
+        ranker_params(),
+        data,
+        num_boost_round=max(20, int(num_boost_round)),
+    )
+    return model, medians
 
 
 def percentile_score(frame: pd.DataFrame, column: str) -> pd.Series:
@@ -383,7 +433,8 @@ def validation_rank_skill(frame: pd.DataFrame, score_column: str) -> tuple[float
     mean_ic = float(daily_ic.replace([np.inf, -np.inf], np.nan).mean())
     if not np.isfinite(mean_ic):
         mean_ic = 0.0
-    calibrated_skill = float(np.clip((mean_ic + 0.25) / 0.50, 0.0, 1.0))
+    # Treat 0.10 mean Rank IC as strong evidence and do not reward negative IC.
+    calibrated_skill = float(np.clip(mean_ic / 0.10, 0.0, 1.0))
     return mean_ic, calibrated_skill
 
 
@@ -404,14 +455,18 @@ def calibrate_view_confidence(
         - (output["core_rank_percentile"] - output["flow_rank_percentile"]).abs()
     ).clip(0.0, 1.0)
     output["confidence_data_completeness"] = output[FEATURES].notna().mean(axis=1)
+    output["confidence_signal_extremity"] = (
+        (output["core_rank_percentile"] - 0.50).abs() * 2
+    ).clip(0.0, 1.0)
     output["confidence_validation_skill"] = validation_skill
     output["bl_view_confidence"] = (
-        0.25
-        + 0.25 * output["confidence_validation_skill"]
+        0.10
+        + 0.30 * output["confidence_validation_skill"]
         + 0.20 * output["confidence_rank_stability"]
         + 0.15 * output["confidence_model_agreement"]
-        + 0.15 * output["confidence_data_completeness"]
-    ).clip(0.35, 0.85)
+        + 0.10 * output["confidence_data_completeness"]
+        + 0.15 * output["confidence_signal_extremity"]
+    ).clip(0.15, 0.75)
     return output
 
 
@@ -440,18 +495,25 @@ def baseline_score(frame: pd.DataFrame) -> pd.Series:
 def strategy_metrics(predictions: pd.DataFrame, score_column: str) -> dict[str, float]:
     daily = []
     previous = pd.Series(dtype=float)
-    for date, cross_section in predictions.groupby("Date", sort=True):
-        selected = cross_section.sort_values(
-            [score_column, "Ticker"], ascending=[False, True]
-        ).head(TOP_N)
-        weights = pd.Series(1 / len(selected), index=selected["Ticker"])
+    for day_index, (date, cross_section) in enumerate(
+        predictions.groupby("Date", sort=True)
+    ):
+        should_rebalance = previous.empty or day_index % HORIZON == 0
+        if should_rebalance:
+            selected = cross_section.sort_values(
+                [score_column, "Ticker"], ascending=[False, True]
+            ).head(TOP_N)
+            weights = pd.Series(1 / len(selected), index=selected["Ticker"])
+        else:
+            weights = previous.copy()
         turnover = float(
             weights.reindex(weights.index.union(previous.index), fill_value=0).sub(
                 previous.reindex(weights.index.union(previous.index), fill_value=0)
             ).abs().sum()
         )
-        next_return = float(selected["next_day_return"].fillna(0).mean())
-        benchmark = float(selected["next_day_qqq_return"].iloc[0])
+        realized = cross_section.set_index("Ticker")["next_day_return"].fillna(0.0)
+        next_return = float(weights.mul(realized.reindex(weights.index).fillna(0.0)).sum())
+        benchmark = float(cross_section["next_day_qqq_return"].iloc[0])
         daily.append(
             {
                 "Date": date,
@@ -474,7 +536,16 @@ def strategy_metrics(predictions: pd.DataFrame, score_column: str) -> dict[str, 
         }
 
     stats = metrics(result["return"])
-    stats.update({f"benchmark_{key}": value for key, value in metrics(result["benchmark"]).items()})
+    benchmark_stats = metrics(result["benchmark"])
+    stats.update({f"benchmark_{key}": value for key, value in benchmark_stats.items()})
+    excess = result["return"] - result["benchmark"]
+    excess_std = excess.std(ddof=0)
+    stats["excess_total_return"] = (
+        stats["total_return"] - benchmark_stats["total_return"]
+    )
+    stats["information_ratio"] = (
+        float(excess.mean() / excess_std * np.sqrt(252)) if excess_std > 0 else 0.0
+    )
     stats["average_turnover"] = float(result["turnover"].mean())
     return stats
 
@@ -510,6 +581,43 @@ def add_next_day_returns(panel: pd.DataFrame, histories: dict[str, pd.DataFrame]
 def main() -> None:
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    if lgb is None:
+        audit_path = REPORT_DIR / "audit.json"
+        previous = (
+            json.loads(audit_path.read_text(encoding="utf-8"))
+            if audit_path.exists()
+            else {}
+        )
+        previous_version = previous.get("lightgbm_version")
+        qqq_path = PRICE_DIR / "QQQ.csv"
+        latest_completed_price_date = None
+        if qqq_path.exists():
+            qqq_dates = pd.read_csv(qqq_path, usecols=["Date"])["Date"]
+            if not qqq_dates.empty:
+                latest_completed_price_date = str(pd.to_datetime(qqq_dates).max().date())
+        previous.update(
+            {
+                "model_id": "v2_lightgbm_daily",
+                "status": "blocked",
+                "data_provider": "financial_datasets",
+                "execution_status": "blocked_missing_dependency",
+                "execution_attempt_at": pd.Timestamp.now(
+                    tz="America/New_York"
+                ).isoformat(),
+                "dependency_error": LIGHTGBM_IMPORT_ERROR,
+                "lightgbm_version": None,
+                "last_successful_lightgbm_version": previous_version,
+                "latest_completed_price_date": latest_completed_price_date,
+            }
+        )
+        audit_path.write_text(
+            json.dumps(previous, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(
+            "Model status=blocked; execution=blocked_missing_dependency; "
+            f"error={LIGHTGBM_IMPORT_ERROR}"
+        )
+        return
     holdings = pd.read_csv(FD_DIR / "qqq_holdings_pit.csv", parse_dates=["as_of", "filing_date"])
     fundamentals = pd.read_csv(
         FD_DIR / "fundamentals_ttm_pit.csv", parse_dates=["report_period", "filing_date"]
@@ -517,6 +625,15 @@ def main() -> None:
     tickers = sorted(set(holdings["Ticker"]) - {"GOOG"})
     histories = load_prices(tickers)
     price_panel = build_price_panel(histories, tickers)
+    macro_histories = load_macro_histories(PRICE_DIR)
+    macro_stress = build_stress_index(macro_histories)
+    macro_panel = build_macro_resilience(histories, macro_stress, tickers)
+    price_panel = price_panel.merge(
+        macro_panel,
+        on=["Date", "Ticker"],
+        how="left",
+        validate="one_to_one",
+    )
     panel = build_pit_panel(price_panel, holdings, fundamentals)
     train_dates, validation_dates, test_dates = split_dates(panel)
     train = panel[panel["Date"].isin(train_dates)]
@@ -563,9 +680,14 @@ def main() -> None:
         and challenger_stats["max_drawdown"] >= core_stats["max_drawdown"] - 0.02
     )
     deployed_flow_weight = validation_flow_weight if flow_challenger_eligible else 0.0
-    test["lightgbm_score"] = (
+    test["unanchored_model_score"] = (
         (1 - deployed_flow_weight) * percentile_score(test, "core_score")
         + deployed_flow_weight * percentile_score(test, "flow_score")
+    )
+    test["lightgbm_score"] = (
+        (1 - STABILITY_ANCHOR_WEIGHT)
+        * percentile_score(test, "unanchored_model_score")
+        + STABILITY_ANCHOR_WEIGHT * percentile_score(test, "baseline_score")
     )
     candidate_stats = strategy_metrics(test, "lightgbm_score")
     disclosure_violations = int(
@@ -586,9 +708,29 @@ def main() -> None:
         and candidate_stats["max_drawdown"] >= baseline_stats["max_drawdown"] - 0.02
         and candidate_stats["sharpe"] >= core_stats["sharpe"] - 0.10
         and candidate_stats["max_drawdown"] >= core_stats["max_drawdown"] - 0.02
+        and candidate_stats["excess_total_return"] >= 0.0
+        and candidate_stats["information_ratio"] >= 0.0
+        and candidate_stats["sharpe"] >= candidate_stats["benchmark_sharpe"] - 0.10
+        and candidate_stats["max_drawdown"]
+        >= candidate_stats["benchmark_max_drawdown"] - 0.02
     )
 
     latest_date = panel["Date"].max()
+    deployment_fit = panel[
+        panel["target_end_date"].notna()
+        & (panel["target_end_date"] < latest_date)
+    ].copy()
+    model, medians = fit_ranker_full(
+        deployment_fit,
+        FEATURES,
+        model.best_iteration or 100,
+    )
+    core_model, core_medians = fit_ranker_full(
+        deployment_fit,
+        CORE_FEATURES,
+        core_model.best_iteration or 100,
+    )
+    deployment_fit_dates = int(deployment_fit["Date"].nunique())
     confidence_panel = panel[panel["Date"] <= latest_date].copy()
     confidence_panel["flow_score"] = model.predict(
         confidence_panel[FEATURES].fillna(medians)
@@ -599,9 +741,15 @@ def main() -> None:
     confidence_panel = calibrate_view_confidence(confidence_panel, validation_skill)
     latest = confidence_panel[confidence_panel["Date"] == latest_date].copy()
     latest_features = latest[FEATURES].fillna(medians)
-    latest["lightgbm_score"] = (
+    latest["baseline_score"] = baseline_score(latest)
+    latest["unanchored_model_score"] = (
         (1 - deployed_flow_weight) * latest["core_score"].rank(pct=True)
         + deployed_flow_weight * latest["flow_score"].rank(pct=True)
+    )
+    latest["lightgbm_score"] = (
+        (1 - STABILITY_ANCHOR_WEIGHT)
+        * latest["unanchored_model_score"].rank(pct=True)
+        + STABILITY_ANCHOR_WEIGHT * latest["baseline_score"].rank(pct=True)
     )
     flow_contributions = model.predict(latest_features, pred_contrib=True)
     core_raw = core_model.predict(
@@ -618,6 +766,14 @@ def main() -> None:
     positive_reasons, risk_reasons = contribution_reasons(contributions)
     latest["important_positive_factors"] = positive_reasons
     latest["important_risk_factors"] = risk_reasons
+    positive_anchor = latest["baseline_score"] > 0
+    negative_anchor = latest["baseline_score"] < 0
+    latest.loc[positive_anchor, "important_positive_factors"] += latest.loc[
+        positive_anchor, "baseline_score"
+    ].map(lambda value: f"; stability anchor({value:+.3f})")
+    latest.loc[negative_anchor, "important_risk_factors"] += latest.loc[
+        negative_anchor, "baseline_score"
+    ].map(lambda value: f"; stability anchor({value:+.3f})")
     latest = add_flow_assessment(latest)
     strong_flow = latest["flow_direction_score"] >= 0.5
     weak_flow = latest["flow_direction_score"] <= -0.5
@@ -662,6 +818,10 @@ def main() -> None:
         "model_id": "v2_lightgbm_daily",
         "status": "eligible" if eligible else "blocked",
         "data_provider": "financial_datasets",
+        "macro_data_provider": "financial_datasets_etf_proxies",
+        "macro_features": MACRO_FEATURES,
+        "training_scheme": "expanding_train_latest_holdout_then_full_matured_refit",
+        "stability_anchor_weight": STABILITY_ANCHOR_WEIGHT,
         "lightgbm_version": lgb.__version__,
         "feature_count": len(FEATURES),
         "flow_feature_count": len(FLOW_FEATURES),
@@ -673,8 +833,10 @@ def main() -> None:
         "validation_mean_rank_ic": validation_mean_rank_ic,
         "validation_confidence_skill": validation_skill,
         "confidence_method": (
-            "validation_rank_ic+rolling_rank_stability+model_agreement+data_completeness"
+            "nonnegative_rank_ic_skill+rolling_rank_stability+model_agreement+"
+            "data_completeness+signal_extremity"
         ),
+        "confidence_is_probability": False,
         "feature_importance_gain": {
             name: float(value)
             for name, value in sorted(
@@ -683,7 +845,8 @@ def main() -> None:
                 reverse=True,
             )
         },
-        "train_dates": len(train_dates),
+        "train_dates": deployment_fit_dates,
+        "selection_train_dates": len(train_dates),
         "validation_dates": len(validation_dates),
         "test_dates": len(test_dates),
         "embargo_dates": EMBARGO_DATES,

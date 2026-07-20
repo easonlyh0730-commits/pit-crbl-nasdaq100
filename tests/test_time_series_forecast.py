@@ -4,10 +4,25 @@ import numpy as np
 import pandas as pd
 
 from src.time_series_forecast import build_forecast_panel, walk_forward_forecasts
-from src.macro_policy_stress import build_macro_resilience
+from src.macro_policy_stress import build_macro_resilience, build_stress_index
 
 
 class TimeSeriesForecastTest(unittest.TestCase):
+    def test_macro_stress_uses_financial_datasets_etf_proxies(self) -> None:
+        dates = pd.bdate_range("2025-01-01", periods=100)
+        histories = {
+            "QQQ": pd.DataFrame({"Date": dates, "Price": 100 + np.arange(100)}),
+            "HYG": pd.DataFrame({"Date": dates, "Price": 80 + np.arange(100) * 0.01}),
+            "UUP": pd.DataFrame({"Date": dates, "Price": 30 + np.arange(100) * 0.01}),
+            "TLT": pd.DataFrame({"Date": dates, "Price": 90 - np.arange(100) * 0.01}),
+        }
+        stress = build_stress_index(histories)
+        self.assertEqual(
+            set(stress.columns),
+            {"Date", "macro_policy_stress_shock", "macro_policy_stress_level"},
+        )
+        self.assertTrue(stress["macro_policy_stress_level"].notna().any())
+
     def test_walk_forward_training_labels_do_not_cross_forecast_date(self) -> None:
         dates = pd.bdate_range("2018-01-01", periods=1500)
         histories = {}

@@ -10,10 +10,25 @@ from run_lightgbm_daily import (
     build_price_panel,
     calibrate_view_confidence,
     contribution_reasons,
+    split_dates,
 )
 
 
 class MoneyFlowFeaturesTest(unittest.TestCase):
+    def test_split_expands_training_and_keeps_latest_holdout(self) -> None:
+        dates = pd.bdate_range("2025-01-01", periods=140)
+        panel = pd.DataFrame(
+            {
+                "Date": dates,
+                "forward_excess_return_5d": 0.0,
+            }
+        )
+        train, validation, test = split_dates(panel)
+        self.assertGreater(len(train), 60)
+        self.assertEqual(len(validation), 20)
+        self.assertEqual(len(test), 30)
+        self.assertEqual(test.max(), dates.max())
+
     def make_history(self, phase: float) -> pd.DataFrame:
         dates = pd.bdate_range("2025-01-01", periods=180)
         steps = np.arange(len(dates))
@@ -75,13 +90,14 @@ class MoneyFlowFeaturesTest(unittest.TestCase):
                 )
                 rows.append(row)
         calibrated = calibrate_view_confidence(pd.DataFrame(rows), 0.60)
-        self.assertTrue(calibrated["bl_view_confidence"].between(0.35, 0.85).all())
+        self.assertTrue(calibrated["bl_view_confidence"].between(0.15, 0.75).all())
         self.assertTrue(
             calibrated[
                 [
                     "confidence_rank_stability",
                     "confidence_model_agreement",
                     "confidence_data_completeness",
+                    "confidence_signal_extremity",
                 ]
             ]
             .apply(lambda values: values.between(0, 1).all())

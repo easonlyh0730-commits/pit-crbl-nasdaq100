@@ -43,27 +43,27 @@ flowchart LR
 1. QQQ 成分权重作为市场组合权重。
 2. 收缩协方差与风险厌恶系数生成市场隐含均衡收益。
 3. LightGBM 高排名股票与低排名股票组成非冗余的成对相对观点。
-4. 使用验证期 Rank IC、20 日排名稳定性、核心/挑战模型一致性和数据完整度校准观点置信度。
+4. 使用非负验证期 Rank IC、20 日排名稳定性、核心/挑战模型一致性、数据完整度和信号极值程度构造观点置信度分数；该分数不是概率。
 5. 资金流偏弱只削减置信度；极端偏弱才降低单股上限并把释放权重保留为现金。
 6. `tau` 根据 QQQ 年化波动与组合平均置信度动态调整，高风险时更依赖市场先验。
-7. 在 12% 基础单股上限、动态现金、13% 波动目标和换手惩罚下求解多头权重。
+7. 使用 70% 机器学习排序与 30% 稳健成长因子锚，并在 12% 基础单股上限、动态现金、13% 波动目标和换手惩罚下求解多头权重。
+8. 预测和回测均采用 5 个交易日持有周期；每日估值，但仅按周调仓。
 
 每次组合生成都保存市场权重、先验收益、主动相对观点、置信度组成、动态 `tau`、资金流否决、后验收益与目标权重。
 
 ## 研究快照
 
-以下是一个只有 29 个测试交易日的开发快照，不应解释为长期业绩：
+以下是重新加固后 30 个测试交易日的开发快照，不应解释为长期业绩。模型和 BL 组合当前均为 `blocked`，不会触发新调仓：
 
-| 指标 | 校准相对观点 BL | 固定绝对观点 BL | 稳健优化 | Top-8 等权 |
+| 指标 | 稳健锚选股 | 校准相对观点 BL | 现金缩放 QQQ | 稳健优化 |
 |---|---:|---:|---:|---:|
-| 总收益 | 6.24% | 6.37% | 6.51% | 12.46% |
-| 年化波动 | 28.41% | 28.42% | 28.78% | 48.82% |
-| Sharpe | 1.995 | 2.033 | 2.050 | 2.339 |
-| 最大回撤 | -4.35% | -4.34% | -4.43% | -6.61% |
-| 平均换手 | 28.76% | 28.62% | 28.35% | 46.09% |
-| 平均投资比例 | 69.73% | 69.76% | 69.16% | 99.00% |
+| 总收益 | 0.50% | -0.25% | -2.70% | -0.06% |
+| 年化波动 | - | 31.49% | 22.28% | 31.91% |
+| Sharpe | 0.361 | 0.091 | -0.921 | 0.145 |
+| 最大回撤 | -12.97% | -6.16% | -6.12% | -6.38% |
+| 平均换手 | 10.83% | 10.14% | 0.00% | 9.91% |
 
-创新 BL 相对固定绝对观点 BL 的改善很小，不能据此声称统计显著创新；它只证明新结构通过了预先设定的风险闸门。更长 PIT 历史、不同市场状态和持续模拟交易是必要的后续验证。
+选股层虽然取得正超额收益，但最大回撤未通过预设风险门槛；BL 层通过了现金缩放 QQQ 比较，却因上游模型被阻止而不能部署。更长 PIT 历史、行业中性约束和持续模拟交易仍是必要验证。
 
 ## 安装
 
@@ -138,7 +138,7 @@ python -m unittest discover -s tests -v
 
 ## English Summary
 
-An open-source Nasdaq-100 quantitative research and paper-trading framework combining point-in-time fundamentals, 25 factors, LightGBM LambdaRank, and confidence-calibrated relative-view Black-Litterman allocation. QQQ weights define the market prior; out-of-sample rank skill, prediction stability, model agreement, and data completeness calibrate pairwise views; market regime and money-flow vetoes control how those views enter the portfolio.
+An open-source Nasdaq-100 quantitative research and paper-trading framework combining point-in-time fundamentals, 27 factors, LightGBM LambdaRank, a 30% stable-growth anchor, and confidence-calibrated relative-view Black-Litterman allocation. Financial Datasets ETF proxies provide macro-policy stress and stock resilience features. The current research gates are blocked, so the framework permits mark-to-market updates but no new rebalancing.
 
 No credentials, licensed datasets, brokerage integrations, personal account state, or trained model artifacts are included. Research and educational use only.
 

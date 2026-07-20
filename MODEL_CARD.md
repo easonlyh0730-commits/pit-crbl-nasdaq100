@@ -33,6 +33,7 @@ The target is converted into cross-sectional relevance levels and optimized by L
 | Liquidity | 20-day dollar volume, Amihud price impact |
 | Money-flow proxies | Signed dollar flow, MFI, CMF, abnormal volume, volume-price correlation |
 | Market state | QQQ momentum and volatility |
+| Macro-policy proxies | QQQ, HYG, UUP and TLT stress; stock stress resilience |
 | Fundamentals | Value, quality, growth |
 | Index context | Point-in-time QQQ weight |
 
@@ -43,7 +44,8 @@ The target is converted into cross-sectional relevance levels and optimized by L
 - Features use completed daily bars only.
 - The target horizon is five trading days.
 - A five-trading-day embargo separates train, validation, and test sets.
-- Promotion requires at least 60 train dates and zero recorded PIT violations.
+- The selection split expands as history grows; after evaluation, deployment is refit on every matured PIT label.
+- Promotion requires at least 60 train dates, zero recorded PIT violations, nonnegative excess return and information ratio, and benchmark-aware drawdown controls.
 
 ## Money-Flow Challenger
 
@@ -56,7 +58,7 @@ These features do not represent true trade classification, order-book imbalance,
 - Market prior: normalized QQQ constituent weights
 - Prior returns: risk aversion multiplied by shrinkage covariance and market weights
 - Views: non-redundant high-rank versus low-rank stock pairs, aligned with LambdaRank's relative objective
-- Confidence: validation Rank IC, rolling rank stability, core/challenger agreement, and feature completeness
+- Confidence: nonnegative validation Rank IC skill, rolling rank stability, core/challenger agreement, feature completeness, and signal extremity; it is not a probability
 - Money-flow veto: weak flow reduces confidence; only extreme weakness lowers the hard cap and preserves extra cash
 - Prior uncertainty: regime-adaptive `tau` based on QQQ volatility and mean calibrated confidence
 - Constraints: long-only, 12% per-name cap, target volatility, dynamic cash, turnover penalty, and equal-weight blending
@@ -65,7 +67,7 @@ The output includes market weight, prior return, active relative view, confidenc
 
 ## Evaluation Snapshot
 
-The included documentation reports one 29-trading-day test snapshot. It is too short to establish persistent alpha or statistical novelty. The calibrated relative-view BL passed a predefined risk gate and slightly reduced volatility versus fixed absolute-view BL and the prior stable optimizer, while also producing lower return and Sharpe than the equal-weight benchmark.
+The current documentation reports one 30-trading-day weekly-rebalanced holdout. It is too short to establish persistent alpha or statistical novelty. The ranking produced positive excess return, but its drawdown failed the predefined risk gate. The BL portfolio passed the cash-scaled QQQ comparison but remains blocked because the upstream model is blocked.
 
 ## Known Limitations
 

@@ -12,6 +12,11 @@ Date,Open,High,Low,Close,Adj Close,Volume
 
 Use completed daily bars only. `Date` must be `YYYY-MM-DD`.
 
+The macro-policy stress layer requires Financial Datasets daily histories for
+`QQQ`, `HYG`, `UUP`, and `TLT` in the same directory. These proxies represent
+equity stress, credit stress, US-dollar pressure, and duration stress. Raw files
+from unapproved providers must not be substituted.
+
 ## Point-in-Time QQQ Holdings
 
 Path: `data/connectors/financial_datasets/qqq_holdings_pit.csv`

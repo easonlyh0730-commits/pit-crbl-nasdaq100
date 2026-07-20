@@ -6,29 +6,22 @@ import numpy as np
 import pandas as pd
 
 
-MACRO_SYMBOLS = ["VIX", "HYG", "UUP", "TLT"]
+MACRO_SYMBOLS = ["QQQ", "HYG", "UUP", "TLT"]
 
 
-def _rolling_zscore(series: pd.Series, window: int = 252) -> pd.Series:
-    mean = series.rolling(window, min_periods=126).mean()
-    std = series.rolling(window, min_periods=126).std()
+def _rolling_zscore(series: pd.Series, window: int = 60) -> pd.Series:
+    mean = series.rolling(window, min_periods=30).mean()
+    std = series.rolling(window, min_periods=30).std()
     return (series - mean) / std.replace(0, np.nan)
 
 
-def load_macro_histories(
-    raw_dir: Path, recent_price_dir: Path | None = None
-) -> dict[str, pd.DataFrame]:
+def load_macro_histories(price_dir: Path) -> dict[str, pd.DataFrame]:
     histories: dict[str, pd.DataFrame] = {}
     for symbol in MACRO_SYMBOLS:
-        candidates = sorted(raw_dir.glob(f"{symbol}_*_latest.csv"))
-        if not candidates:
+        path = price_dir / f"{symbol}.csv"
+        if not path.exists():
             continue
-        data = pd.read_csv(candidates[-1], parse_dates=["Date"])
-        recent_path = recent_price_dir / f"{symbol}.csv" if recent_price_dir else None
-        if recent_path is not None and recent_path.exists():
-            data = pd.concat(
-                [data, pd.read_csv(recent_path, parse_dates=["Date"])], ignore_index=True
-            )
+        data = pd.read_csv(path, parse_dates=["Date"])
         data = data.drop_duplicates("Date", keep="last").sort_values("Date")
         data["Price"] = data["Adj Close"].fillna(data["Close"])
         histories[symbol] = data[["Date", "Price"]]
@@ -47,7 +40,7 @@ def build_stress_index(histories: dict[str, pd.DataFrame]) -> pd.DataFrame:
     merged = merged.sort_values("Date")
     raw_shocks = pd.DataFrame(
         {
-            "vix_shock": merged["VIX"].pct_change(),
+            "equity_shock": -merged["QQQ"].pct_change(),
             "credit_shock": -merged["HYG"].pct_change(),
             "usd_shock": merged["UUP"].pct_change(),
             "duration_shock": -merged["TLT"].pct_change(),
@@ -71,8 +64,8 @@ def build_macro_resilience(
         stock["stock_return"] = stock["Price"].pct_change()
         data = stock.merge(stress_index, on="Date", how="inner")
         shock = data["macro_policy_stress_shock"]
-        beta = data["stock_return"].rolling(126, min_periods=80).cov(shock) / shock.rolling(
-            126, min_periods=80
+        beta = data["stock_return"].rolling(60, min_periods=30).cov(shock) / shock.rolling(
+            60, min_periods=30
         ).var()
         data["Ticker"] = ticker
         data["macro_policy_resilience"] = -beta
