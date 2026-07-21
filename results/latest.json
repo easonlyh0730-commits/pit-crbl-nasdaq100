@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "experiment": "PIT-CRBL USD 100,000 paper portfolio",
-  "trade_date": "2026-07-20",
+  "trade_date": "2026-07-21",
   "execution_mode": "paper_trading_only",
   "data_provider": "financial_datasets",
   "account": {
     "initial_capital": 100000.0,
-    "total_equity": 98799.47811500002,
+    "total_equity": 99592.63811500002,
     "cash": 38359.57811500002,
-    "holdings_value": 60439.9,
-    "daily_return": -0.0036475968405752512,
-    "total_return": -0.012005218849999832,
-    "invested_weight": 0.6117431099145031,
+    "holdings_value": 61233.060000000005,
+    "daily_return": 0.00802797762835139,
+    "total_return": -0.004073618849999794,
+    "invested_weight": 0.6148352042777895,
     "target_invested_weight": 0.6499999999999999,
     "daily_trades": 0
   },
@@ -20,205 +20,205 @@
     "model_status": "blocked",
     "optimizer": "stable_shrinkage",
     "portfolio_status": "blocked",
-    "validation_mean_rank_ic": 0.06414702386710382,
-    "estimated_annual_volatility": 0.18718557728053042,
-    "bl_tau": 0.02734375,
-    "mean_view_confidence": 0.65625,
-    "qqq_annual_volatility": 0.2627989181428078,
-    "market_regime": "high_risk"
+    "validation_mean_rank_ic": 0.20340019449946672,
+    "estimated_annual_volatility": 0.17315588585261243,
+    "bl_tau": 0.03004775413112359,
+    "mean_view_confidence": 0.675,
+    "qqq_annual_volatility": 0.24336261432682865,
+    "market_regime": "normal"
   },
   "holdings": [
     {
       "ticker": "ADI",
       "quantity": 21,
-      "price": 379.66,
-      "market_value": 7972.860000000001,
-      "weight": 0.08069738982547862,
+      "price": 379.76,
+      "market_value": 7974.96,
+      "weight": 0.08007579828130751,
       "model_rank": 11.0,
-      "positive_factors": "5日动量(+0.058)；20日波动率(+0.043)；成长(+0.017)",
-      "risk_factors": "QQQ Beta(-0.052)；21日动量(-0.024)；下行波动率(-0.022)；资金流观察:偏弱(-0.74)"
+      "positive_factors": "20日波动率(+0.063)；5日动量(+0.018)；成交金额流动性(+0.008)",
+      "risk_factors": "QQQ Beta(-0.051)；QQQ市场波动(-0.027)；macro stress resilience(-0.013); stability anchor(-0.034)；资金流观察:偏弱(-1.07)"
     },
     {
       "ticker": "META",
       "quantity": 12,
-      "price": 637.43,
-      "market_value": 7649.16,
-      "weight": 0.07742105672963755,
-      "model_rank": 10.0,
-      "positive_factors": "20日波动率(+0.091)；5日动量(+0.028)；价值(+0.025)；资金流观察:偏强(+1.13)",
-      "risk_factors": "QQQ Beta(-0.046)；21日动量(-0.021)；下行波动率(-0.017)"
-    },
-    {
-      "ticker": "COST",
-      "quantity": 8,
-      "price": 944.14,
-      "market_value": 7553.12,
-      "weight": 0.0764489868176061,
-      "model_rank": 22.0,
-      "positive_factors": "成长(+0.012)；126日动量(+0.006)；价值(+0.005)",
-      "risk_factors": "20日波动率(-0.048)；QQQ Beta(-0.046)；5日动量(-0.029)；资金流观察:偏弱(-0.82)"
+      "price": 649.16,
+      "market_value": 7789.92,
+      "weight": 0.07821782962516716,
+      "model_rank": 18.0,
+      "positive_factors": "20日波动率(+0.085)；价值(+0.018)；126日动量(+0.006); stability anchor(+0.286)；资金流观察:偏强(+1.00)",
+      "risk_factors": "QQQ Beta(-0.055)；QQQ市场波动(-0.039)；63日回撤(-0.031)"
     },
     {
       "ticker": "TSLA",
       "quantity": 20,
-      "price": 375.57,
-      "market_value": 7511.4,
-      "weight": 0.0760267173806012,
-      "model_rank": 13.0,
-      "positive_factors": "5日动量(+0.060)；20日波动率(+0.055)；质量(+0.012)",
-      "risk_factors": "QQQ Beta(-0.040)；21日动量(-0.028)；下行波动率(-0.017)"
+      "price": 376.11,
+      "market_value": 7522.200000000001,
+      "weight": 0.07552967912461647,
+      "model_rank": 19.0,
+      "positive_factors": "20日波动率(+0.082)；5日动量(+0.021)；macro policy stress(+0.015)",
+      "risk_factors": "QQQ Beta(-0.045)；QQQ成分权重(-0.038)；QQQ市场波动(-0.029); stability anchor(-0.563)"
+    },
+    {
+      "ticker": "COST",
+      "quantity": 8,
+      "price": 927.21,
+      "market_value": 7417.68,
+      "weight": 0.07448020396281475,
+      "model_rank": 7.0,
+      "positive_factors": "成长(+0.042)；126日动量(+0.028)；63日回撤(+0.011); stability anchor(+0.380)",
+      "risk_factors": "QQQ Beta(-0.046)；QQQ市场波动(-0.042)；20日波动率(-0.035)"
     },
     {
       "ticker": "AMAT",
       "quantity": 13,
-      "price": 542.95,
-      "market_value": 7058.35,
-      "weight": 0.07144116684284774,
-      "model_rank": 1.0,
-      "positive_factors": "QQQ Beta(+0.245)；20日波动率(+0.081)；下行波动率(+0.051)",
-      "risk_factors": "macro stress resilience(-0.038)；21日动量(-0.010)；QQQ市场动量(-0.002)；资金流观察:偏弱(-0.52)"
+      "price": 560.26,
+      "market_value": 7283.38,
+      "weight": 0.07313171071530258,
+      "model_rank": 3.0,
+      "positive_factors": "QQQ Beta(+0.207)；20日波动率(+0.080)；63日动量(+0.053)",
+      "risk_factors": "macro stress resilience(-0.034)；21日动量(-0.002)；质量(-0.001); stability anchor(-0.244)"
     },
     {
       "ticker": "LRCX",
       "quantity": 20,
-      "price": 317.24,
-      "market_value": 6344.8,
-      "weight": 0.06421896270155211,
-      "model_rank": 2.0,
-      "positive_factors": "QQQ Beta(+0.155)；21日动量(+0.081)；20日波动率(+0.071)",
-      "risk_factors": "macro stress resilience(-0.037)；价值(-0.008)；质量(-0.007)"
+      "price": 317.11,
+      "market_value": 6342.200000000001,
+      "weight": 0.06368141380768161,
+      "model_rank": 4.0,
+      "positive_factors": "QQQ Beta(+0.121)；20日波动率(+0.102)；21日动量(+0.060)",
+      "risk_factors": "macro stress resilience(-0.030)；成长(-0.022)；质量(-0.001); stability anchor(-0.354)"
     },
     {
       "ticker": "AMD",
       "quantity": 11,
-      "price": 513.33,
-      "market_value": 5646.63,
-      "weight": 0.057152427398730485,
-      "model_rank": 3.0,
-      "positive_factors": "QQQ Beta(+0.211)；20日波动率(+0.075)；成长(+0.036)",
-      "risk_factors": "macro stress resilience(-0.030)；价值(-0.016)；21日动量(-0.010)"
+      "price": 529.19,
+      "market_value": 5821.09,
+      "weight": 0.05844899894386133,
+      "model_rank": 1.0,
+      "positive_factors": "QQQ Beta(+0.200)；20日波动率(+0.103)；60日波动率(+0.046)",
+      "risk_factors": "macro stress resilience(-0.024)；价值(-0.014)；21日动量(-0.005); stability anchor(-0.015)"
     },
     {
       "ticker": "INTC",
       "quantity": 44,
-      "price": 98.76,
-      "market_value": 4345.4400000000005,
-      "weight": 0.04398241856036954,
-      "model_rank": 4.0,
-      "positive_factors": "QQQ Beta(+0.129)；21日动量(+0.082)；20日波动率(+0.049)",
-      "risk_factors": "macro stress resilience(-0.037)；成长(-0.033)；60日波动率(-0.026)；资金流观察:偏弱(-0.54)"
+      "price": 103.17,
+      "market_value": 4539.4800000000005,
+      "weight": 0.04558047749230465,
+      "model_rank": 5.0,
+      "positive_factors": "QQQ Beta(+0.123)；20日波动率(+0.070)；21日动量(+0.062)",
+      "risk_factors": "60日波动率(-0.066)；macro stress resilience(-0.030)；成长(-0.013); stability anchor(-0.837)；资金流观察:偏弱(-0.95)"
     },
     {
       "ticker": "MU",
       "quantity": 4,
-      "price": 884.87,
-      "market_value": 3539.48,
-      "weight": 0.035824885591805834,
-      "model_rank": 6.0,
-      "positive_factors": "QQQ Beta(+0.116)；21日动量(+0.085)；5日动量(+0.032)",
-      "risk_factors": "macro stress resilience(-0.040)；60日波动率(-0.028)；下行波动率(-0.025)；资金流观察:偏弱(-0.83)"
+      "price": 934.22,
+      "market_value": 3736.88,
+      "weight": 0.03752164889622674,
+      "model_rank": 2.0,
+      "positive_factors": "QQQ Beta(+0.117)；21日动量(+0.068)；20日波动率(+0.060); stability anchor(+0.224)",
+      "risk_factors": "60日波动率(-0.055)；macro stress resilience(-0.033)；126日动量(-0.023)；资金流观察:偏弱(-0.73)"
     },
     {
       "ticker": "KLAC",
       "quantity": 13,
-      "price": 216.82,
-      "market_value": 2818.66,
-      "weight": 0.02852909806587392,
-      "model_rank": 7.0,
-      "positive_factors": "QQQ Beta(+0.159)；20日波动率(+0.051)；5日动量(+0.028)",
-      "risk_factors": "63日动量(-0.057)；下行波动率(-0.047)；macro stress resilience(-0.031)；资金流观察:偏弱(-0.69)"
+      "price": 215.79,
+      "market_value": 2805.27,
+      "weight": 0.028167443428506668,
+      "model_rank": 9.0,
+      "positive_factors": "QQQ Beta(+0.137)；20日波动率(+0.076)；20/60日趋势(+0.029)",
+      "risk_factors": "60日波动率(-0.063)；63日动量(-0.042)；成长(-0.024); stability anchor(-1.050)；资金流观察:偏弱(-0.89)"
     }
   ],
   "selections": [
     {
       "rank": 1,
-      "ticker": "AMAT",
-      "score": 1.0,
-      "target_weight": 0.0783798112868254,
-      "view_confidence": 0.5625,
-      "flow_veto": "soft",
-      "reason": "进入稳健成长模型前10（排名1）；正向因子：QQQ Beta(+0.245)；20日波动率(+0.081)；下行波动率(+0.051)；Black-Litterman后验目标权重约7.84%；校准观点置信度56.2%；资金流否决=soft"
+      "ticker": "AMD",
+      "score": 0.8142857142857143,
+      "target_weight": 0.06038593175647149,
+      "view_confidence": 0.75,
+      "flow_veto": "none",
+      "reason": "进入稳健成长模型前10（排名1）；正向因子：QQQ Beta(+0.200)；20日波动率(+0.103)；60日波动率(+0.046)；Black-Litterman后验目标权重约6.04%；校准观点置信度75.0%；资金流否决=none"
     },
     {
       "rank": 2,
-      "ticker": "LRCX",
-      "score": 0.9642857142857144,
-      "target_weight": 0.06583640515282764,
-      "view_confidence": 0.75,
-      "flow_veto": "none",
-      "reason": "进入稳健成长模型前10（排名2）；正向因子：QQQ Beta(+0.155)；21日动量(+0.081)；20日波动率(+0.071)；Black-Litterman后验目标权重约6.58%；校准观点置信度75.0%；资金流否决=none"
+      "ticker": "MU",
+      "score": 0.7928571428571428,
+      "target_weight": 0.045691844672178905,
+      "view_confidence": 0.5625,
+      "flow_veto": "soft",
+      "reason": "进入稳健成长模型前10（排名2）；正向因子：QQQ Beta(+0.117)；21日动量(+0.068)；20日波动率(+0.060); stability anchor(+0.224)；Black-Litterman后验目标权重约4.57%；校准观点置信度56.2%；资金流否决=soft"
     },
     {
       "rank": 3,
-      "ticker": "AMD",
-      "score": 0.9285714285714286,
-      "target_weight": 0.06128883363848661,
+      "ticker": "AMAT",
+      "score": 0.7857142857142857,
+      "target_weight": 0.07898593228533243,
       "view_confidence": 0.75,
       "flow_veto": "none",
-      "reason": "进入稳健成长模型前10（排名3）；正向因子：QQQ Beta(+0.211)；20日波动率(+0.075)；成长(+0.036)；Black-Litterman后验目标权重约6.13%；校准观点置信度75.0%；资金流否决=none"
+      "reason": "进入稳健成长模型前10（排名3）；正向因子：QQQ Beta(+0.207)；20日波动率(+0.080)；63日动量(+0.053)；Black-Litterman后验目标权重约7.90%；校准观点置信度75.0%；资金流否决=none"
     },
     {
       "rank": 4,
-      "ticker": "INTC",
-      "score": 0.8928571428571429,
-      "target_weight": 0.0455842252329291,
-      "view_confidence": 0.5625,
-      "flow_veto": "soft",
-      "reason": "进入稳健成长模型前10（排名4）；正向因子：QQQ Beta(+0.129)；21日动量(+0.082)；20日波动率(+0.049)；Black-Litterman后验目标权重约4.56%；校准观点置信度56.2%；资金流否决=soft"
+      "ticker": "LRCX",
+      "score": 0.7142857142857143,
+      "target_weight": 0.06491915300705611,
+      "view_confidence": 0.75,
+      "flow_veto": "none",
+      "reason": "进入稳健成长模型前10（排名4）；正向因子：QQQ Beta(+0.121)；20日波动率(+0.102)；21日动量(+0.060)；Black-Litterman后验目标权重约6.49%；校准观点置信度75.0%；资金流否决=none"
     },
     {
       "rank": 5,
-      "ticker": "ISRG",
-      "score": 0.8571428571428571,
-      "target_weight": 0.08124999999999999,
+      "ticker": "INTC",
+      "score": 0.6464285714285715,
+      "target_weight": 0.04495478791114193,
       "view_confidence": 0.5625,
       "flow_veto": "soft",
-      "reason": "进入稳健成长模型前10（排名5）；正向因子：21日动量(+0.149)；20日波动率(+0.058)；5日动量(+0.035)；Black-Litterman后验目标权重约8.12%；校准观点置信度56.2%；资金流否决=soft"
+      "reason": "进入稳健成长模型前10（排名5）；正向因子：QQQ Beta(+0.123)；20日波动率(+0.070)；21日动量(+0.062)；Black-Litterman后验目标权重约4.50%；校准观点置信度56.2%；资金流否决=soft"
     },
     {
       "rank": 6,
-      "ticker": "MU",
-      "score": 0.8214285714285714,
-      "target_weight": 0.0438308789798192,
+      "ticker": "TXN",
+      "score": 0.6464285714285714,
+      "target_weight": 0.08124999999999999,
       "view_confidence": 0.5625,
       "flow_veto": "soft",
-      "reason": "进入稳健成长模型前10（排名6）；正向因子：QQQ Beta(+0.116)；21日动量(+0.085)；5日动量(+0.032)；Black-Litterman后验目标权重约4.38%；校准观点置信度56.2%；资金流否决=soft"
+      "reason": "进入稳健成长模型前10（排名6）；正向因子：20日波动率(+0.108)；60日波动率(+0.041)；5日动量(+0.021)；Black-Litterman后验目标权重约8.12%；校准观点置信度56.2%；资金流否决=soft"
     },
     {
       "rank": 7,
-      "ticker": "KLAC",
-      "score": 0.7857142857142857,
-      "target_weight": 0.030079845709112013,
-      "view_confidence": 0.5625,
-      "flow_veto": "soft",
-      "reason": "进入稳健成长模型前10（排名7）；正向因子：QQQ Beta(+0.159)；20日波动率(+0.051)；5日动量(+0.028)；Black-Litterman后验目标权重约3.01%；校准观点置信度56.2%；资金流否决=soft"
+      "ticker": "COST",
+      "score": 0.6321428571428571,
+      "target_weight": 0.08124999999999999,
+      "view_confidence": 0.75,
+      "flow_veto": "none",
+      "reason": "进入稳健成长模型前10（排名7）；正向因子：成长(+0.042)；126日动量(+0.028)；63日回撤(+0.011); stability anchor(+0.380)；Black-Litterman后验目标权重约8.12%；校准观点置信度75.0%；资金流否决=none"
     },
     {
       "rank": 8,
-      "ticker": "AVGO",
-      "score": 0.75,
+      "ticker": "GOOGL",
+      "score": 0.6035714285714286,
       "target_weight": 0.08124999999999999,
       "view_confidence": 0.75,
       "flow_veto": "none",
-      "reason": "进入稳健成长模型前10（排名8）；正向因子：20日波动率(+0.060)；5日动量(+0.059)；下行波动率(+0.044)；Black-Litterman后验目标权重约8.12%；校准观点置信度75.0%；资金流否决=none"
+      "reason": "进入稳健成长模型前10（排名8）；正向因子：成长(+0.048)；126日动量(+0.029)；63日回撤(+0.006); stability anchor(+0.541)；Black-Litterman后验目标权重约8.12%；校准观点置信度75.0%；资金流否决=none"
     },
     {
       "rank": 9,
-      "ticker": "TXN",
-      "score": 0.7142857142857143,
-      "target_weight": 0.08124999999999999,
-      "view_confidence": 0.75,
-      "flow_veto": "none",
-      "reason": "进入稳健成长模型前10（排名9）；正向因子：20日波动率(+0.085)；5日动量(+0.058)；60日波动率(+0.031)；Black-Litterman后验目标权重约8.12%；校准观点置信度75.0%；资金流否决=none"
+      "ticker": "KLAC",
+      "score": 0.5857142857142856,
+      "target_weight": 0.030062350367819127,
+      "view_confidence": 0.5625,
+      "flow_veto": "soft",
+      "reason": "进入稳健成长模型前10（排名9）；正向因子：QQQ Beta(+0.137)；20日波动率(+0.076)；20/60日趋势(+0.029)；Black-Litterman后验目标权重约3.01%；校准观点置信度56.2%；资金流否决=soft"
     },
     {
       "rank": 10,
-      "ticker": "META",
-      "score": 0.6785714285714286,
+      "ticker": "PLTR",
+      "score": 0.5821428571428571,
       "target_weight": 0.08124999999999999,
       "view_confidence": 0.75,
       "flow_veto": "none",
-      "reason": "进入稳健成长模型前10（排名10）；正向因子：20日波动率(+0.091)；5日动量(+0.028)；价值(+0.025)；资金流观察:偏强(+1.13)；Black-Litterman后验目标权重约8.12%；校准观点置信度75.0%；资金流否决=none"
+      "reason": "进入稳健成长模型前10（排名10）；正向因子：20日波动率(+0.074)；成长(+0.018)；QQQ成分权重(+0.014)；资金流观察:偏强(+1.03)；Black-Litterman后验目标权重约8.12%；校准观点置信度75.0%；资金流否决=none"
     }
   ],
   "trades": [],
